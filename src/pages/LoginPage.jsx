@@ -120,8 +120,13 @@ export default function LoginPage() {
               </p>
             </div>
             <div className="container container_center">
-              <button className="primary-button" onClick={login}>
+              <button className="primary-button" style={{ width: "200px" }} onClick={login}>
                 Log in
+              </button>
+            </div>
+            <div className="container container_center">
+              <button className="secondary-button" style={{ width: "200px" }} onClick={() => navigate("/Register")}>
+                Register instead
               </button>
             </div>
           </div>

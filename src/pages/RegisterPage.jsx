@@ -212,8 +212,13 @@ const registerAndLogin = async () => {
               </p>
             </div>
             <div className="container container_center">
-              <button className="primary-button" onClick={registerAndLogin}>
+              <button className="primary-button" style={{ width: "200px" }} onClick={registerAndLogin}>
                 Register
+              </button>
+            </div>
+            <div className="container container_center">
+              <button className="secondary-button" style={{ width: "200px" }} onClick={() => navigate("/Login")}>
+                Login instead
               </button>
             </div>
           </div>
