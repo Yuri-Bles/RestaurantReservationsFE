@@ -28,7 +28,7 @@ describe('template spec', () => {
             .click();
 
         cy.get('[data-cy="table-number-input"]')
-            .type('CY03');
+            .type('CY01');
 
         cy.get('[data-cy="capacity-numeric-up-down"]')
             .clear()
@@ -40,6 +40,49 @@ describe('template spec', () => {
         cy.get('[data-cy="add-table-button"]')
             .click();
 
-        cy.contains('CY03').should('be.visible');
-    })
+        cy.contains('CY01').should('be.visible');
+    });
+
+    it('updates an existing table.', () => {
+        cy.get('[data-cy="table-row-S02"]')
+            .click();
+
+        cy.get('[data-cy="update-button"]')
+            .click();
+
+        cy.get('[data-cy="table-number-input"]')
+            .clear()
+            .type('CY02');
+
+        cy.get('[data-cy="capacity-numeric-up-down"]')
+            .clear()
+            .type(10);
+
+        cy.get('[data-cy="status-dropdown"]')
+            .select('INACTIVE');
+
+        cy.get('[data-cy="update-table-button"]')
+            .click();
+
+        cy.contains('CY02').should('be.visible');
+    });
+
+    it('deletes an existing table.', () => {
+        cy.on('window:confirm', (message) => {
+            expect(message).to.equal('Are you sure you want to delete this table?');
+            return true;
+        });
+
+        
+        cy.get('[data-cy="table-row-S03"]')
+            .click();
+
+        cy.get('[data-cy="update-button"]')
+            .click();
+
+        cy.get('[data-cy="delete-table-button"]')
+            .click();
+
+        cy.get('[data-cy="table-row-S03"]').should('not.exist');
+    });
 })

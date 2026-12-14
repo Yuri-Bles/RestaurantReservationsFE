@@ -17,6 +17,7 @@ export default function TableList({ tables = [], selectedTable, onSelect }) {
                     <tr
                         key={table.tableNumber}
                         onClick={() => onSelect(table)}
+                        data-cy={`table-row-${table.tableNumber}`}
                         className={
                             selectedTable?.tableNumber === table.tableNumber
                                 ? "selected"
