@@ -93,6 +93,7 @@ export default function LoginPage() {
                 placeholder="E-mail"
                 required = {true}
                 onChange={(event) => setEmail(event.target.value)}
+                data-cy="email-input"
               />
             </div>
             <div className="container">
@@ -107,6 +108,7 @@ export default function LoginPage() {
                 placeholder="Password"
                 required = {true}
                 onChange={(event) => setPassword(event.target.value)}
+                data-cy="password-input"
               />
             </div>
             <div className="container">
@@ -120,7 +122,7 @@ export default function LoginPage() {
               </p>
             </div>
             <div className="container container_center">
-              <button className="primary-button" style={{ width: "200px" }} onClick={login}>
+              <button className="primary-button" style={{ width: "200px" }} onClick={login} data-cy="log-in-button">
                 Log in
               </button>
             </div>
