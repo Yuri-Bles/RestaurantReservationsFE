@@ -51,7 +51,7 @@ jobs:
         env:
           POSTGRES_DB: RestaurantReservationsTest
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_PASSWORD: FullStackDevelopment4!
         ports:
           - 5432:5432
         options: >-
