@@ -31,3 +31,77 @@ jobs:
             name: RestaurantReservationsFE
             path: dist/
             retention-days: 7
+
+  e2e:
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      VITE_API_URL: http://localhost:8080/apiv1
+      SPRING_PROFILES_ACTIVE: e2e
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/RestaurantReservationsTest
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: FullStackDevelopment4!
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: RestaurantReservationsTest
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: FullStackDevelopment4!
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout frontend
+        uses: actions/checkout@v4
+
+      - name: Checkout backend
+        uses: actions/checkout@v4
+        with:
+          repository: Yuri-Bles/RestaurantReservationsBE
+          ref: ${{ github.ref_name == 'main' && 'main' || 'Development' }}
+          path: backend
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Build backend
+        working-directory: backend
+        run: ./gradlew bootJar
+
+      - name: Start backend
+        run: java -jar backend/build/libs/RestaurantReservations-0.0.1-SNAPSHOT.jar > backend.log 2>&1 &
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start frontend
+        run: npm run dev -- --strictPort > frontend.log 2>&1 &
+
+      - name: Wait for applications
+        run: npx wait-on http-get://localhost:5173 tcp:localhost:8080 --timeout 120000
+
+      - name: Run Cypress tests
+        run: npx cypress run

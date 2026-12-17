@@ -14,6 +14,11 @@ export default function UpdateTableForm() {
     const location = useLocation();
     const table = location.state?.table;
 
+    const statusOptions = [
+        { value: "ACTIVE", label: "ACTIVE" },
+        { value: "INACTIVE", label: "INACTIVE" }
+    ];
+
     const { tableNumber } = useParams();
 
     const [newTableNumber, setNewTableNumber] = useState(table?.tableNumber ?? "");
@@ -151,10 +156,12 @@ export default function UpdateTableForm() {
                 <h4 className="subtitle">Table Number</h4>
             </div>
             <div>
-                <Textbox 
-                    value={newTableNumber} 
-                    onChange={(event) => setNewTableNumber(event.target.value)} 
-                    placeholder="Table number" 
+                <input
+                    className="textbox"
+                    value={newTableNumber}
+                    onChange={(event) => setNewTableNumber(event.target.value)}
+                    placeholder="Table number"
+                    data-cy="table-number-input"
                 />
             </div>
             <div>
@@ -164,7 +171,9 @@ export default function UpdateTableForm() {
                 <h4 className="subtitle">Capacity</h4>
             </div>
             <div>
-                <NumericUpDown 
+                <input 
+                    className="numeric-up-down" 
+                    type="number" 
                     value={tableCapacity} 
                     onChange={(event) => {
                         const value = event.target.value;
@@ -173,9 +182,10 @@ export default function UpdateTableForm() {
                             setTableCapacity(value);
                         }
                     }}
-                    placeholder="capacity"
                     min={1} 
-                    max={20} />
+                    max={20}
+                    data-cy="capacity-numeric-up-down"
+                />
             </div>
             <div>
                 <ErrorMessage message={capacityError} />
@@ -184,15 +194,18 @@ export default function UpdateTableForm() {
                 <h4 className="subtitle">Status</h4>
             </div>
             <div>
-                <Dropdown
+                <select
+                    className="dropdown"
                     value={tableStatus}
                     onChange={(event) => setTableStatus(event.target.value)}
-                    placeholder="Select status"
-                    options={[
-                        { value: "ACTIVE", label: "Active" },
-                        { value: "INACTIVE", label: "Inactive" }
-                    ]}
-                />
+                    data-cy="status-dropdown"
+                >
+                    {statusOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                            {option.label}
+                        </option>
+                    ))}
+                </select>
             </div>
             <div>
                 <ErrorMessage message={statusError} />
@@ -200,18 +213,24 @@ export default function UpdateTableForm() {
             <div>
                 <ErrorMessage message={submitError} />
             </div>
-            <PrimaryButton onClick={() => updateTable()}>
+            <button
+                className="primary-button"
+                onClick={() => updateTable()}
+                data-cy="update-table-button"
+            >
                 Update Table
-            </PrimaryButton>
-            <PrimaryButton
+            </button>
+            <button
+                className="primary-button"
                 onClick={() => {
                     if (window.confirm("Are you sure you want to delete this table?")) {
                         deleteTable();
                     }
                 }}
+                data-cy="delete-table-button"
             >
                 Delete Table
-            </PrimaryButton>
+            </button>
         </div>
     </>
   )

@@ -23,28 +23,3 @@
 //
 // -- This will overwrite an existing command --
 // Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
-
-Cypress.Commands.add('login', () => {
-    cy.session('admin-session', () => {
-        cy.visit('/login');
-
-        cy.intercept('POST', '**/login').as('login');
-
-        cy.get('[data-cy=email-input]')
-            .type('TestEmail2@gmail.com');
-
-        cy.get('[data-cy=password-input]')
-            .type('TestPassword');
-
-        cy.get('[data-cy=log-in-button]').click();
-
-        cy.wait('@login').then((interception) => {
-            expect(interception.response.statusCode).to.equal(200);
-
-            cy.log(
-                'Set-Cookie: ' +
-                JSON.stringify(interception.response.headers['set-cookie'])
-            );
-        });
-    });
-});

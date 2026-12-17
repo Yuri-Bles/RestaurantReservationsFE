@@ -29,8 +29,9 @@ const TableRequest = {
 
     async deleteTable(table) {
         const response = await axios.delete(TABLE_URL, {
-            data: table
-        }, {withCredentials: true});
+            data: table,
+            withCredentials: true
+        });
 
         return response;
     }

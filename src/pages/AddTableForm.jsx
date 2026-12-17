@@ -13,9 +13,14 @@ export default function AddTableForm() {
     const [tableNumberError, setTableNumberError] = useState("");
     const [tableCapacity, setTableCapacity] = useState(1);
     const [capacityError, setCapacityError] = useState("");
-    const [tableStatus, setTableStatus] = useState("Active");
+    const [tableStatus, setTableStatus] = useState("ACTIVE");
     const [statusError, setStatusError] = useState("");
     const [submitError, setSubmitError] = useState("");
+    
+    const statusOptions = [
+        { value: "ACTIVE", label: "ACTIVE" },
+        { value: "INACTIVE", label: "INACTIVE" }
+    ];
     
     const navigate = useNavigate();
 
@@ -97,10 +102,12 @@ export default function AddTableForm() {
                 <h4 className="subtitle">Table Number</h4>
             </div>
             <div>
-                <Textbox 
-                    value={tableNumber} 
-                    onChange={(event) => setTableNumber(event.target.value)} 
-                    placeholder="Table number" 
+                <input
+                    className="textbox"
+                    value={tableNumber}
+                    onChange={(event) => setTableNumber(event.target.value)}
+                    placeholder="Table number"
+                    data-cy="table-number-input"
                 />
             </div>
             <div>
@@ -110,7 +117,9 @@ export default function AddTableForm() {
                 <h4 className="subtitle">Capacity</h4>
             </div>
             <div>
-                <NumericUpDown 
+                <input 
+                    className="numeric-up-down" 
+                    type="number" 
                     value={tableCapacity} 
                     onChange={(event) => {
                         const value = event.target.value;
@@ -119,9 +128,10 @@ export default function AddTableForm() {
                             setTableCapacity(value);
                         }
                     }}
-                    placeholder="capacity"
                     min={1} 
-                    max={20} />
+                    max={20}
+                    data-cy="capacity-numeric-up-down"
+                />
             </div>
             <div>
                 <ErrorMessage message={capacityError} />
@@ -130,15 +140,18 @@ export default function AddTableForm() {
                 <h4 className="subtitle">Status</h4>
             </div>
             <div>
-                <Dropdown
+                <select
+                    className="dropdown"
                     value={tableStatus}
                     onChange={(event) => setTableStatus(event.target.value)}
-                    placeholder="Select status"
-                    options={[
-                        { value: "ACTIVE", label: "Active" },
-                        { value: "INACTIVE", label: "Inactive" }
-                    ]}
-                />
+                    data-cy="status-dropdown"
+                >
+                    {statusOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                            {option.label}
+                        </option>
+                    ))}
+                </select>
             </div>
             <div>
                 <ErrorMessage message={statusError} />
@@ -146,9 +159,13 @@ export default function AddTableForm() {
             <div>
                 <ErrorMessage message={submitError} />
             </div>
-            <PrimaryButton onClick={() => addTable()}>
+            <button
+                className="primary-button"
+                onClick={() => addTable()}
+                data-cy="add-table-button"
+            >
                 Add Table
-            </PrimaryButton>
+            </button>
         </div>
     </>
   )

@@ -27,17 +27,23 @@ export default function TableOverview() {
         <div className="page">
             <h1 className="title">Table Overview Page</h1>
             <Link to={"/TableOverview/Add"}>
-                <PrimaryButton>
+                <button
+                    className="primary-button"
+                    data-cy="add-button"
+                >
                     Add
-                </PrimaryButton>
+                </button>
             </Link>
             {selectedTable ? (
                 <Link to={`/TableOverview/Update/${selectedTable.tableNumber}`}
                     state={{ table: selectedTable }}
                 >
-                    <PrimaryButton>
+                    <button
+                        className="primary-button"
+                        data-cy="update-button"
+                    >
                         Update
-                    </PrimaryButton>
+                    </button>
                 </Link>
             ) : (
                 <PrimaryButton disabled>
