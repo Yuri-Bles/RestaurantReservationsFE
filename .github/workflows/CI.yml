@@ -85,6 +85,10 @@ jobs:
         working-directory: backend
         run: ./gradlew bootJar
 
+      - name: List backend JAR files #Logging
+        working-directory: backend
+        run: ls -lah build/libs
+
       - name: Start backend
         run: java -jar backend/build/libs/app.jar > backend.log 2>&1 &
 
@@ -102,6 +106,15 @@ jobs:
 
       - name: Wait for applications
         run: npx wait-on http-get://localhost:5173 tcp:localhost:8080 --timeout 120000
+
+      - name: Show logs if startup fails #Logging
+        if: failure()
+        run: |
+          echo "===== Backend log ====="
+          cat backend.log || true
+
+          echo "===== Frontend log ====="
+          cat frontend.log || true
 
       - name: Run Cypress tests
         run: npx cypress run
