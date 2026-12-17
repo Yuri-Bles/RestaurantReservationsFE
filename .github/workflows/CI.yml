@@ -63,10 +63,10 @@ jobs:
 
     steps:
       - name: Checkout frontend
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Checkout backend
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           repository: Yuri-Bles/RestaurantReservationsBE
           ref: e2e-test
