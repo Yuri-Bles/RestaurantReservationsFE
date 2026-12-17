@@ -43,8 +43,7 @@ jobs:
       JWT_SECRET: ${{ secrets.JWT_SECRET }}
       SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/RestaurantReservationsTest
       SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
-      TEST_DB_PASSWORD: test
+      SPRING_DATASOURCE_PASSWORD: FullStackDevelopment4!
 
     services:
       postgres:
