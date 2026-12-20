@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import NotificationService from "../services/websockets/NotificationService.jsx";
+import NotificationWebSocketService from "../services/websockets/NotificationWebSocketService.jsx";
+import NotificationService from "../services/NotificationService.jsx";
+import UserService from "../services/UserService.jsx";
 import "../styles/page.css";
 
 export default function NotificationPage() {
@@ -7,10 +9,21 @@ export default function NotificationPage() {
 
     useEffect(() => 
     {
-        NotificationService.connect(onNotification);
+        async function initialize() {
+            const currentUserData = await UserService.getCurrentUser();
+            const currentUser = currentUserData.data.body;
+
+            const pastNotifications = await NotificationService.getPastNotifications(currentUser.id);
+            setNotifications(pastNotifications);
+            console.log(pastNotifications);
+
+            NotificationWebSocketService.connect(onNotification);
+        }
+
+        initialize();
 
         return () => {
-            NotificationService.disconnect();
+            NotificationWebSocketService.disconnect();
         };
     }, []);
 

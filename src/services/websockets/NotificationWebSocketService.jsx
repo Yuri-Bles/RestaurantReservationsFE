@@ -4,19 +4,7 @@ import axios from "axios";
 const WS_URL = import.meta.env.VITE_WS_URL;
 const API_URL = import.meta.env.VITE_API_URL;
 
-let connecting = false;
-
-function getCsrfToken() {
-    const cookie = document.cookie
-        .split("; ")
-        .find(row => row.startsWith("XSRF-TOKEN="));
-
-    return cookie
-        ? decodeURIComponent(cookie.slice("XSRF-TOKEN=".length))
-        : null;
-}
-
-class NotificationService {
+class NotificationWebSocketService {
     client = null;
 
     async connect(onNotification) {
@@ -92,4 +80,4 @@ class NotificationService {
     }
 }
 
-export default new NotificationService();
+export default new NotificationWebSocketService();

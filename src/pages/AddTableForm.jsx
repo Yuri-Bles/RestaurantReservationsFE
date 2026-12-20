@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import ErrorMessage from "../components/ErrorMessage.jsx";
 import TableService from "../services/TableService.jsx";
-import NotificationService from "../services/websockets/NotificationService.jsx";
+import NotificationWebSocketService from "../services/websockets/NotificationWebSocketService.jsx";
 import UserService from "../services/UserService.jsx";
 import "../styles/page.css";
 
@@ -24,10 +24,10 @@ export default function AddTableForm() {
 
     useEffect(() => 
     {
-        NotificationService.connect(null);
+        NotificationWebSocketService.connect(null);
 
         return () => {
-            NotificationService.disconnect();
+            NotificationWebSocketService.disconnect();
         };
     }, []);
 
@@ -81,7 +81,7 @@ export default function AddTableForm() {
             const userResponse = await UserService.getCurrentUser();
             const currentUser = userResponse.data.body;
 
-            NotificationService.sendNotification({
+            NotificationWebSocketService.sendNotification({
                 senderId: currentUser.id,
                 recipientRole: "EMPLOYEE",
                 message: `Table ${table.tableNumber} has been created.`
