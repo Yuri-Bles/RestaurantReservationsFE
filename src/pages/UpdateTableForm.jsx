@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import PrimaryButton from "../components/PrimaryButton.jsx";
-import Textbox from "../components/Textbox.jsx";
-import NumericUpDown from "../components/NumericUpDown.jsx";
-import Dropdown from "../components/Dropdown.jsx";
 import ErrorMessage from "../components/ErrorMessage.jsx";
 import TableService from "../services/TableService.jsx";
+import NotificationService from "../services/websockets/NotificationService.jsx";
+import UserService from "../services/UserService.jsx";
 import "../styles/page.css";
 
 export default function UpdateTableForm() {
@@ -28,6 +26,15 @@ export default function UpdateTableForm() {
     const [tableStatus, setTableStatus] = useState(table?.status ?? "Active");
     const [statusError, setStatusError] = useState("");
     const [submitError, setSubmitError] = useState("");
+
+    useEffect(() => 
+    {
+        NotificationService.connect(null);
+
+        return () => {
+            NotificationService.disconnect();
+        };
+    }, []);
 
     const updateTable = async () => {
         setTableNumberError("");
@@ -76,6 +83,16 @@ export default function UpdateTableForm() {
                 setSubmitError(`Something went wrong internally, try again later. ${response.status}: ${response.data.message}`);
                 return;
             }
+
+            const userResponse = await UserService.getCurrentUser();
+            const currentUser = userResponse.data.body;
+
+            NotificationService.sendNotification({
+                senderId: currentUser.id,
+                recipientRole: "EMPLOYEE",
+                message: `Table ${table.oldTableNumber} has been updated to ${table.newTableNumber} with ${table.capacity} and ${table.status}.`
+            });
+
             navigate("/TableOverview");
         }
         catch (error) {
@@ -124,6 +141,16 @@ export default function UpdateTableForm() {
                 setSubmitError(`Something went wrong internally, try again later. ${response.status}: ${response.data.message}`);
                 return;
             }
+
+            const userResponse = await UserService.getCurrentUser();
+            const currentUser = userResponse.data.body;
+
+            NotificationService.sendNotification({
+                senderId: currentUser.id,
+                recipientRole: "EMPLOYEE",
+                message: `Table ${table.tableNumber} has been deleted.`
+            });
+
             navigate("/TableOverview");
         }
         catch (error) {

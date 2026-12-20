@@ -1,39 +1,77 @@
-
 import { Client } from "@stomp/stompjs";
+import axios from "axios";
 
-const WS_URL = import.meta.env.VITE_API_URL;
+const WS_URL = import.meta.env.VITE_WS_URL;
+const API_URL = import.meta.env.VITE_API_URL;
+
+let connecting = false;
+
+function getCsrfToken() {
+    const cookie = document.cookie
+        .split("; ")
+        .find(row => row.startsWith("XSRF-TOKEN="));
+
+    return cookie
+        ? decodeURIComponent(cookie.slice("XSRF-TOKEN=".length))
+        : null;
+}
 
 class NotificationService {
     client = null;
 
-    connect(onNotification) {
-        if (this.client?.active) {
+    async connect(onNotification) {
+        if (this.client?.active || this.connecting) {
             return;
         }
 
-        this.client = new Client({
-            brokerURL: WS_URL,
-            reconnectDelay: 5000,
+        this.connecting = true;
 
-            onConnect: () => {
-                console.log("Connected to notification WebSocket");
+        try {
+            const response = await axios.get(
+                `${API_URL}/csrf`,
+                { withCredentials: true }
+            );
 
-                this.client.subscribe("/topic/notifications", (message) => {
-                    const notification = JSON.parse(message.body);
-                    onNotification(notification);
-                });
-            },
+            const csrfToken = response.data.token;
+            const csrfHeaderName = response.data.headerName;
 
-            onStompError: (frame) => {
-                console.error("STOMP error:", frame.headers["message"]);
-            },
+            this.client = new Client({
+                brokerURL: WS_URL,
+                reconnectDelay: 5000,
 
-            onWebSocketError: (error) => {
-                console.error("WebSocket error:", error);
-            }
-        });
+                connectHeaders: {
+                    [csrfHeaderName]: csrfToken
+                },
 
-        this.client.activate();
+                onConnect: () => {
+                    console.log("Connected to notification WebSocket");
+
+                    this.client.subscribe(
+                        "/topic/notifications/employees",
+                        message => {
+                            const notification = JSON.parse(message.body);
+
+                            if (onNotification) {
+                                onNotification(notification);
+                            }
+                        }
+                    );
+                },
+
+                onStompError: frame => {
+                    console.error("STOMP error:", frame.headers);
+                    console.error("STOMP error body:", frame.body);
+                },
+
+                onWebSocketError: error => {
+                    console.error("WebSocket error:", error);
+                }
+            });
+
+            this.client.activate();
+        } finally {
+            this.connecting = false;
+        }
     }
 
     sendNotification(request) {
@@ -54,4 +92,4 @@ class NotificationService {
     }
 }
 
-export default new NotificationWebSocketService();
+export default new NotificationService();

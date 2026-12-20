@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
-import PrimaryButton from "../components/PrimaryButton.jsx";
-import Textbox from "../components/Textbox.jsx";
-import NumericUpDown from "../components/NumericUpDown.jsx";
-import Dropdown from "../components/Dropdown.jsx";
 import ErrorMessage from "../components/ErrorMessage.jsx";
 import TableService from "../services/TableService.jsx";
+import NotificationService from "../services/websockets/NotificationService.jsx";
+import UserService from "../services/UserService.jsx";
 import "../styles/page.css";
 
 export default function AddTableForm() {
@@ -23,6 +21,15 @@ export default function AddTableForm() {
     ];
     
     const navigate = useNavigate();
+
+    useEffect(() => 
+    {
+        NotificationService.connect(null);
+
+        return () => {
+            NotificationService.disconnect();
+        };
+    }, []);
 
     const addTable = async () => {
         setTableNumberError("");
@@ -70,6 +77,16 @@ export default function AddTableForm() {
                 setSubmitError(`Something went wrong internally, try again later. ${response.status}: ${response.data.message}`);
                 return;
             }
+
+            const userResponse = await UserService.getCurrentUser();
+            const currentUser = userResponse.data.body;
+
+            NotificationService.sendNotification({
+                senderId: currentUser.id,
+                recipientRole: "EMPLOYEE",
+                message: `Table ${table.tableNumber} has been created.`
+            });
+
             navigate("/TableOverview");
         }
         catch (error) {

@@ -10,6 +10,7 @@ import UpdateTableForm from './pages/UpdateTableForm';
 import ReservationScreen from './pages/ReservationScreen';
 import RegisterPage from './pages/RegisterPage';
 import LoginPage from './pages/LoginPage';
+import NotificationPage from './pages/NotificationPage';
 
 
 function App() {
@@ -30,6 +31,7 @@ function App() {
                 <Outlet />
             </>}>
               <Route path="/" element={<Home />} />
+              <Route path="/Notification" element={<NotificationPage />} />
               <Route path="/Reservation" element={<ReservationScreen />} />
               <Route path="/TableOverview" element={<TableOverview />} />
               <Route path="/TableOverview/Add" element={<AddTableForm />} />

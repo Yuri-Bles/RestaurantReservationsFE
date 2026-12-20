@@ -1,0 +1,57 @@
+import { useEffect, useState } from "react";
+import NotificationService from "../services/websockets/NotificationService.jsx";
+import "../styles/page.css";
+
+export default function NotificationPage() {
+    const [notifications, setNotifications] = useState([]);
+
+    useEffect(() => 
+    {
+        NotificationService.connect(onNotification);
+
+        return () => {
+            NotificationService.disconnect();
+        };
+    }, []);
+
+    function onNotification(notification) {
+        setNotifications(previousNotifications => [ notification, ...previousNotifications ]);
+    }
+
+    return (
+    <>
+        <div className="page">
+            <h1 className="title">Notification Page</h1>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sender</th>
+                        <th>Message</th>
+                        <th>Date and Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {notifications.map((notification) => (
+                        <tr key={notification.id}>
+
+                            <td>{notification.senderId}</td>
+                            <td>{notification.message}</td>
+                            <td>
+                                {new Date(notification.createdAt).toLocaleString("nl-NL", {
+                                    day: "2-digit",
+                                    month: "2-digit",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                    second: "2-digit"
+                                })}
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    </>
+  )
+}
