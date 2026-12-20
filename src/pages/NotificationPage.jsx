@@ -35,7 +35,7 @@ export default function NotificationPage() {
                     {notifications.map((notification) => (
                         <tr key={notification.id}>
 
-                            <td>{notification.senderId}</td>
+                            <td>{notification.senderName}</td>
                             <td>{notification.message}</td>
                             <td>
                                 {new Date(notification.createdAt).toLocaleString("nl-NL", {
