@@ -32,8 +32,10 @@ export default function NotificationPage() {
                 </thead>
 
                 <tbody>
-                    {notifications.map((notification) => (
-                        <tr key={notification.id}>
+                    {[...notifications]
+                        .sort((a, b) => b.id - a.id)
+                        .map(notification => (
+                            <tr key={notification.id}>
 
                             <td>{notification.senderName}</td>
                             <td>{notification.message}</td>
