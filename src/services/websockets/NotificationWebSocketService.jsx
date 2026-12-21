@@ -7,7 +7,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 class NotificationWebSocketService {
     client = null;
 
-    async connect(onNotification) {
+    async connect(onNotification, destination) {
         if (this.client?.active || this.connecting) {
             return;
         }
@@ -35,7 +35,7 @@ class NotificationWebSocketService {
                     console.log("Connected to notification WebSocket");
 
                     this.client.subscribe(
-                        "/topic/notifications/employees",
+                        `/topic/notifications/${destination}`,
                         message => {
                             const notification = JSON.parse(message.body);
 
