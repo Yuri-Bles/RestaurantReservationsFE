@@ -13,10 +13,34 @@ export default function NotificationPage() {
             const currentUserData = await UserService.getCurrentUser();
             const currentUser = currentUserData.data.body;
 
+            let destination = null;
+
+            switch (currentUser.role) {
+                case "ADMIN":
+                    destination = "employees"; //Change in future
+                    break;
+
+                case "EMPLOYEE":
+                    destination = "employees";
+                    break;
+
+                case "CUSTOMER":
+                    destination = null;
+                    break;
+
+                default:
+                    destination = null;
+                    break;
+            }
+
             const pastNotifications = await NotificationService.getPastNotifications(currentUser.id);
             setNotifications(pastNotifications);
 
-            NotificationWebSocketService.connect(onNotification);
+            if (destination == null) {
+                return;
+            }
+
+            NotificationWebSocketService.connect(onNotification, destination);
         }
 
         initialize();

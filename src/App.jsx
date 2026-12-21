@@ -32,10 +32,20 @@ function App() {
             </>}>
               <Route path="/" element={<Home />} />
               <Route path="/Notification" element={<NotificationPage />} />
-              <Route path="/Reservation" element={<ReservationScreen />} />
-              <Route path="/TableOverview" element={<TableOverview />} />
-              <Route path="/TableOverview/Add" element={<AddTableForm />} />
-              <Route path="/TableOverview/Update/:tableNumber" element={<UpdateTableForm />} />
+
+              <Route element={<ProtectedRoute allowedRoles={["CUSTOMER"]} />}>
+                  <Route path="/Reservation" element={<ReservationScreen />} />
+              </Route>
+
+              <Route element={<ProtectedRoute allowedRoles={["EMPLOYEE", "ADMIN"]} />}>
+                  <Route path="/TableOverview" element={<TableOverview />} />
+              </Route>
+              <Route element={<ProtectedRoute allowedRoles={["EMPLOYEE", "ADMIN"]} />}>
+                  <Route path="/TableOverview/Add" element={<AddTableForm />} />
+              </Route>
+              <Route element={<ProtectedRoute allowedRoles={["EMPLOYEE", "ADMIN"]} />}>
+                  <Route path="/TableOverview/Update/:tableNumber" element={<UpdateTableForm />} />
+              </Route>
             </Route>
           </Route>
         </Routes>
