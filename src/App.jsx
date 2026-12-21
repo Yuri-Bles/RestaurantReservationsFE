@@ -10,6 +10,7 @@ import UpdateTableForm from './pages/UpdateTableForm';
 import ReservationScreen from './pages/ReservationScreen';
 import RegisterPage from './pages/RegisterPage';
 import LoginPage from './pages/LoginPage';
+import NotificationPage from './pages/NotificationPage';
 
 
 function App() {
