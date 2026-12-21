@@ -15,7 +15,6 @@ export default function NotificationPage() {
 
             const pastNotifications = await NotificationService.getPastNotifications(currentUser.id);
             setNotifications(pastNotifications);
-            console.log(pastNotifications);
 
             NotificationWebSocketService.connect(onNotification);
         }
