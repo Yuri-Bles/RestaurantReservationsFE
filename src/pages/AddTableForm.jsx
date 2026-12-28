@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
-import PrimaryButton from "../components/PrimaryButton.jsx";
-import Textbox from "../components/Textbox.jsx";
-import NumericUpDown from "../components/NumericUpDown.jsx";
-import Dropdown from "../components/Dropdown.jsx";
 import ErrorMessage from "../components/ErrorMessage.jsx";
 import TableService from "../services/TableService.jsx";
+import NotificationWebSocketService from "../services/websockets/NotificationWebSocketService.jsx";
+import UserService from "../services/UserService.jsx";
 import "../styles/page.css";
 
 export default function AddTableForm() {
@@ -13,11 +11,25 @@ export default function AddTableForm() {
     const [tableNumberError, setTableNumberError] = useState("");
     const [tableCapacity, setTableCapacity] = useState(1);
     const [capacityError, setCapacityError] = useState("");
-    const [tableStatus, setTableStatus] = useState("Active");
+    const [tableStatus, setTableStatus] = useState("ACTIVE");
     const [statusError, setStatusError] = useState("");
     const [submitError, setSubmitError] = useState("");
     
+    const statusOptions = [
+        { value: "ACTIVE", label: "ACTIVE" },
+        { value: "INACTIVE", label: "INACTIVE" }
+    ];
+    
     const navigate = useNavigate();
+
+    useEffect(() => 
+    {
+        NotificationWebSocketService.connect(null);
+
+        return () => {
+            NotificationWebSocketService.disconnect();
+        };
+    }, []);
 
     const addTable = async () => {
         setTableNumberError("");
@@ -65,6 +77,16 @@ export default function AddTableForm() {
                 setSubmitError(`Something went wrong internally, try again later. ${response.status}: ${response.data.message}`);
                 return;
             }
+
+            const userResponse = await UserService.getCurrentUser();
+            const currentUser = userResponse.data.body;
+
+            NotificationWebSocketService.sendNotification({
+                senderId: currentUser.id,
+                recipientRole: "EMPLOYEE",
+                message: `Table ${table.tableNumber} has been created.`
+            });
+
             navigate("/TableOverview");
         }
         catch (error) {
@@ -97,10 +119,12 @@ export default function AddTableForm() {
                 <h4 className="subtitle">Table Number</h4>
             </div>
             <div>
-                <Textbox 
-                    value={tableNumber} 
-                    onChange={(event) => setTableNumber(event.target.value)} 
-                    placeholder="Table number" 
+                <input
+                    className="textbox"
+                    value={tableNumber}
+                    onChange={(event) => setTableNumber(event.target.value)}
+                    placeholder="Table number"
+                    data-cy="table-number-input"
                 />
             </div>
             <div>
@@ -110,7 +134,9 @@ export default function AddTableForm() {
                 <h4 className="subtitle">Capacity</h4>
             </div>
             <div>
-                <NumericUpDown 
+                <input 
+                    className="numeric-up-down" 
+                    type="number" 
                     value={tableCapacity} 
                     onChange={(event) => {
                         const value = event.target.value;
@@ -119,9 +145,10 @@ export default function AddTableForm() {
                             setTableCapacity(value);
                         }
                     }}
-                    placeholder="capacity"
                     min={1} 
-                    max={20} />
+                    max={20}
+                    data-cy="capacity-numeric-up-down"
+                />
             </div>
             <div>
                 <ErrorMessage message={capacityError} />
@@ -130,15 +157,18 @@ export default function AddTableForm() {
                 <h4 className="subtitle">Status</h4>
             </div>
             <div>
-                <Dropdown
+                <select
+                    className="dropdown"
                     value={tableStatus}
                     onChange={(event) => setTableStatus(event.target.value)}
-                    placeholder="Select status"
-                    options={[
-                        { value: "Active", label: "Active" },
-                        { value: "Inactive", label: "Inactive" }
-                    ]}
-                />
+                    data-cy="status-dropdown"
+                >
+                    {statusOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                            {option.label}
+                        </option>
+                    ))}
+                </select>
             </div>
             <div>
                 <ErrorMessage message={statusError} />
@@ -146,9 +176,13 @@ export default function AddTableForm() {
             <div>
                 <ErrorMessage message={submitError} />
             </div>
-            <PrimaryButton onClick={() => addTable()}>
+            <button
+                className="primary-button"
+                onClick={() => addTable()}
+                data-cy="add-table-button"
+            >
                 Add Table
-            </PrimaryButton>
+            </button>
         </div>
     </>
   )

@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import PrimaryButton from "../components/PrimaryButton.jsx";
-import Textbox from "../components/Textbox.jsx";
-import NumericUpDown from "../components/NumericUpDown.jsx";
-import Dropdown from "../components/Dropdown.jsx";
 import ErrorMessage from "../components/ErrorMessage.jsx";
 import TableService from "../services/TableService.jsx";
+import NotificationWebSocketService from "../services/websockets/NotificationWebSocketService.jsx";
+import UserService from "../services/UserService.jsx";
 import "../styles/page.css";
 
 export default function UpdateTableForm() {
@@ -13,6 +11,11 @@ export default function UpdateTableForm() {
 
     const location = useLocation();
     const table = location.state?.table;
+
+    const statusOptions = [
+        { value: "ACTIVE", label: "ACTIVE" },
+        { value: "INACTIVE", label: "INACTIVE" }
+    ];
 
     const { tableNumber } = useParams();
 
@@ -23,6 +26,15 @@ export default function UpdateTableForm() {
     const [tableStatus, setTableStatus] = useState(table?.status ?? "Active");
     const [statusError, setStatusError] = useState("");
     const [submitError, setSubmitError] = useState("");
+
+    useEffect(() => 
+    {
+        NotificationWebSocketService.connect(null);
+
+        return () => {
+            NotificationWebSocketService.disconnect();
+        };
+    }, []);
 
     const updateTable = async () => {
         setTableNumberError("");
@@ -71,6 +83,16 @@ export default function UpdateTableForm() {
                 setSubmitError(`Something went wrong internally, try again later. ${response.status}: ${response.data.message}`);
                 return;
             }
+
+            const userResponse = await UserService.getCurrentUser();
+            const currentUser = userResponse.data.body;
+
+            NotificationWebSocketService.sendNotification({
+                senderId: currentUser.id,
+                recipientRole: "EMPLOYEE",
+                message: `Table ${table.oldTableNumber} has been updated to ${table.newTableNumber} with ${table.capacity} and ${table.status}.`
+            });
+
             navigate("/TableOverview");
         }
         catch (error) {
@@ -119,6 +141,16 @@ export default function UpdateTableForm() {
                 setSubmitError(`Something went wrong internally, try again later. ${response.status}: ${response.data.message}`);
                 return;
             }
+
+            const userResponse = await UserService.getCurrentUser();
+            const currentUser = userResponse.data.body;
+
+            NotificationWebSocketService.sendNotification({
+                senderId: currentUser.id,
+                recipientRole: "EMPLOYEE",
+                message: `Table ${table.tableNumber} has been deleted.`
+            });
+
             navigate("/TableOverview");
         }
         catch (error) {
@@ -151,10 +183,12 @@ export default function UpdateTableForm() {
                 <h4 className="subtitle">Table Number</h4>
             </div>
             <div>
-                <Textbox 
-                    value={newTableNumber} 
-                    onChange={(event) => setNewTableNumber(event.target.value)} 
-                    placeholder="Table number" 
+                <input
+                    className="textbox"
+                    value={newTableNumber}
+                    onChange={(event) => setNewTableNumber(event.target.value)}
+                    placeholder="Table number"
+                    data-cy="table-number-input"
                 />
             </div>
             <div>
@@ -164,7 +198,9 @@ export default function UpdateTableForm() {
                 <h4 className="subtitle">Capacity</h4>
             </div>
             <div>
-                <NumericUpDown 
+                <input 
+                    className="numeric-up-down" 
+                    type="number" 
                     value={tableCapacity} 
                     onChange={(event) => {
                         const value = event.target.value;
@@ -173,9 +209,10 @@ export default function UpdateTableForm() {
                             setTableCapacity(value);
                         }
                     }}
-                    placeholder="capacity"
                     min={1} 
-                    max={20} />
+                    max={20}
+                    data-cy="capacity-numeric-up-down"
+                />
             </div>
             <div>
                 <ErrorMessage message={capacityError} />
@@ -184,15 +221,18 @@ export default function UpdateTableForm() {
                 <h4 className="subtitle">Status</h4>
             </div>
             <div>
-                <Dropdown
+                <select
+                    className="dropdown"
                     value={tableStatus}
                     onChange={(event) => setTableStatus(event.target.value)}
-                    placeholder="Select status"
-                    options={[
-                        { value: "Active", label: "Active" },
-                        { value: "Inactive", label: "Inactive" }
-                    ]}
-                />
+                    data-cy="status-dropdown"
+                >
+                    {statusOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                            {option.label}
+                        </option>
+                    ))}
+                </select>
             </div>
             <div>
                 <ErrorMessage message={statusError} />
@@ -200,18 +240,24 @@ export default function UpdateTableForm() {
             <div>
                 <ErrorMessage message={submitError} />
             </div>
-            <PrimaryButton onClick={() => updateTable()}>
+            <button
+                className="primary-button"
+                onClick={() => updateTable()}
+                data-cy="update-table-button"
+            >
                 Update Table
-            </PrimaryButton>
-            <PrimaryButton
+            </button>
+            <button
+                className="primary-button"
                 onClick={() => {
                     if (window.confirm("Are you sure you want to delete this table?")) {
                         deleteTable();
                     }
                 }}
+                data-cy="delete-table-button"
             >
                 Delete Table
-            </PrimaryButton>
+            </button>
         </div>
     </>
   )
